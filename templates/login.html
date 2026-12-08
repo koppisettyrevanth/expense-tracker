@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <a class="brand auth-brand" href="{{ url_for('login') }}"><span class="brand-mark" aria-hidden="true">✓</span><span>spend<span class="brand-light">wise</span></span></a>
+  <div class="eyebrow">WELCOME BACK</div>
+  <h1>Good to see you.</h1>
+  <p class="auth-copy">Sign in to your private SpendWise workspace.</p>
+  <form method="post" class="form-stack">
+    {{ form.hidden_tag() }}
+    <div class="field">{{ form.password.label }}{{ form.password(autocomplete="current-password", placeholder="Your password") }}{% for error in form.password.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+    {{ form.submit(class="button button-primary button-wide", value="Sign in") }}
+  </form>
+  <p class="fine-print"><span aria-hidden="true">◈</span> Your data stays in your private workspace.</p>
+</section>
+{% endblock %}

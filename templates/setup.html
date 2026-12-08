@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Create your account{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <a class="brand auth-brand" href="{{ url_for('setup') }}"><span class="brand-mark" aria-hidden="true">✓</span><span>spend<span class="brand-light">wise</span></span></a>
+  <div class="eyebrow">A FRESH START</div>
+  <h1>Your money, in focus.</h1>
+  <p class="auth-copy">Create a password to set up your private SpendWise workspace. Your financial data stays in your local database.</p>
+  <form method="post" class="form-stack">
+    {{ form.hidden_tag() }}
+    <div class="field">{{ form.password.label }}{{ form.password(autocomplete="new-password", placeholder="At least 10 characters") }}{% for error in form.password.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+    <div class="field">{{ form.confirm_password.label }}{{ form.confirm_password(autocomplete="new-password", placeholder="Enter your password again") }}{% for error in form.confirm_password.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+    {{ form.submit(class="button button-primary button-wide") }}
+  </form>
+  <p class="fine-print"><span aria-hidden="true">◈</span> One account, just for you. No shared accounts or tracking.</p>
+</section>
+{% endblock %}

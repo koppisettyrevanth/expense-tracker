@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('expenses') }}">Transactions</a> <span>/</span> {{ title }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">TRANSACTION DETAILS</div><h1>{{ title }}</h1><p class="subtitle">A small detail now makes your picture clearer later.</p></div><a class="button button-quiet" href="{{ url_for('expenses') }}">← Back to transactions</a></div>
+<section class="panel form-panel">
+  <form method="post" class="form-stack">
+    {{ form.hidden_tag() }}
+    <div class="form-row"><div class="field">{{ form.amount.label }}<div class="input-prefix"><span>$</span>{{ form.amount(placeholder="0.00", min="0.01", step="0.01", inputmode="decimal") }}</div>{% for error in form.amount.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+      <div class="field">{{ form.occurred_on.label }}{{ form.occurred_on() }}{% for error in form.occurred_on.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div></div>
+    <div class="form-row"><div class="field">{{ form.merchant.label }}{{ form.merchant(placeholder="e.g. Morning coffee") }}{% for error in form.merchant.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+      <div class="field">{{ form.category.label }}{{ form.category() }}{% for error in form.category.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div></div>
+    <div class="field">{{ form.description.label }}{{ form.description(rows=3, placeholder="Anything you’d like to remember (optional)") }}{% for error in form.description.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+    <div class="form-actions"><a class="button button-quiet" href="{{ url_for('expenses') }}">Cancel</a>{{ form.submit(class="button button-primary") }}</div>
+  </form>
+</section>
+{% endblock %}

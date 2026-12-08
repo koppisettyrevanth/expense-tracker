@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Transactions{% endblock %}
+{% block breadcrumb %}Transactions{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">YOUR SPENDING</div><h1>Transactions</h1><p class="subtitle">Every little thing adds up. Keep it all in view.</p></div>
+  <a class="button button-primary" href="{{ url_for('new_expense') }}"><span class="button-plus">＋</span> Add expense</a>
+</div>
+<section class="panel filter-panel">
+  <form class="filter-form" method="get" action="{{ url_for('expenses') }}">
+    <div class="search-wrap"><span aria-hidden="true">⌕</span><label class="sr-only" for="q">Search transactions</label><input id="q" name="q" value="{{ search }}" placeholder="Search merchant or note"></div>
+    <label class="sr-only" for="category">Category</label><select id="category" name="category"><option value="">All categories</option>{% for category in categories %}<option value="{{ category }}" {{ 'selected' if selected_category == category else '' }}>{{ category }}</option>{% endfor %}</select>
+    <label class="sr-only" for="start">From date</label><input id="start" type="date" name="start" value="{{ start }}" aria-label="From date">
+    <label class="sr-only" for="end">To date</label><input id="end" type="date" name="end" value="{{ end }}" aria-label="To date">
+    <button class="button button-secondary" type="submit">Filter</button>
+    {% if search or selected_category or start or end %}<a class="clear-link" href="{{ url_for('expenses') }}">Clear</a>{% endif %}
+  </form>
+</section>
+<section class="panel transaction-panel">
+  <div class="table-heading"><div><h2>All transactions</h2><span class="category-count">{{ expenses|length }} found</span></div><a class="button button-secondary button-small" href="{{ url_for('export_expenses') }}">↓ Export CSV</a></div>
+  {% if expenses %}
+  <div class="table-scroll"><table class="transaction-table"><thead><tr><th scope="col">MERCHANT</th><th scope="col">CATEGORY</th><th scope="col">DATE</th><th scope="col" class="amount-col">AMOUNT</th><th scope="col" class="action-col"><span class="sr-only">Actions</span></th></tr></thead><tbody>
+    {% for expense in expenses %}<tr>
+      <td><div class="table-merchant"><span class="merchant-avatar merchant-{{ loop.index0 % 5 }}">{{ expense.merchant[:1]|upper }}</span><div><strong>{{ expense.merchant }}</strong>{% if expense.description %}<span>{{ expense.description }}</span>{% endif %}</div></div></td>
+      <td><span class="category-pill">{{ expense.category }}</span></td><td class="muted-cell">{{ expense.occurred_on.strftime('%b %d, %Y') }}</td><td class="amount-col"><strong>${{ "%.2f"|format(expense.amount) }}</strong></td>
+      <td class="action-col"><div class="row-actions"><a class="icon-action" href="{{ url_for('edit_expense', expense_id=expense.id) }}" aria-label="Edit {{ expense.merchant }}">✎</a><form method="post" action="{{ url_for('delete_expense', expense_id=expense.id) }}" onsubmit="return confirm('Delete this expense? This cannot be undone.');"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="icon-action danger-action" type="submit" aria-label="Delete {{ expense.merchant }}">×</button></form></div></td>
+    </tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty-state"><span class="empty-icon">⌕</span><h3>No transactions found</h3><p>Try a different search or add your first expense.</p><a class="button button-primary" href="{{ url_for('new_expense') }}">Add expense</a></div>{% endif %}
+</section>
+{% endblock %}

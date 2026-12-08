@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Budgets{% endblock %}
+{% block breadcrumb %}Budgets{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">PLAN WITH INTENTION</div><h1>Budgets</h1><p class="subtitle">Gentle guardrails for the things you care about.</p></div></div>
+<div class="budget-layout">
+  <section class="panel budget-create-panel"><div class="panel-heading"><div><h2>Set a monthly budget</h2><p class="panel-subtitle">One limit per category, per month.</p></div><span class="form-sparkle">✳</span></div>
+    <form method="post" class="form-stack budget-form">{{ form.hidden_tag() }}
+      <div class="field">{{ form.month.label }}{{ form.month(type="month") }}{% for error in form.month.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+      <div class="field">{{ form.category.label }}{{ form.category() }}{% for error in form.category.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+      <div class="field">{{ form.amount.label }}<div class="input-prefix"><span>$</span>{{ form.amount(placeholder="500.00", min="0.01", step="0.01", inputmode="decimal") }}</div>{% for error in form.amount.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+      <p class="form-hint">Choose “All categories” for an overall monthly cap.</p>
+      {{ form.submit(class="button button-primary button-wide", value="Save budget") }}
+    </form>
+  </section>
+  <section class="panel budget-overview-panel"><div class="panel-heading"><div><h2>Your budgets</h2><p class="panel-subtitle">Limits you’ve set by month.</p></div><span class="soft-tag">{{ budgets|length }} TOTAL</span></div>
+    {% if budgets %}<div class="saved-budgets">{% for budget in budgets %}
+      <div class="saved-budget"><div class="saved-budget-top"><div><span class="budget-category-icon">{{ '◷' if budget.category == 'All categories' else '◌' }}</span><strong>{{ budget.category }}</strong></div><form method="post" action="{{ url_for('delete_budget', budget_id=budget.id) }}" onsubmit="return confirm('Delete this budget?');"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="icon-action danger-action" type="submit" aria-label="Delete {{ budget.category }} budget">×</button></form></div>
+        <div class="saved-budget-meta"><span>{{ budget.month }}</span><strong>${{ "%.2f"|format(budget.amount) }} / month</strong></div>
+      </div>
+    {% endfor %}</div>{% else %}<div class="empty-small"><span class="empty-icon">◷</span><p>No budgets yet. Start with a monthly limit that feels right.</p></div>{% endif %}
+  </section>
+</div>
+<div class="privacy-banner"><span aria-hidden="true">◈</span><div><strong>Budgets are yours alone.</strong><p>SpendWise is a single-user workspace. Your numbers don’t leave your device.</p></div></div>
+{% endblock %}
