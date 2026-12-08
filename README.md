@@ -52,6 +52,26 @@ SPENDWISE_ENV=production SPENDWISE_SECRET_KEY='your-secret-from-a-secret-manager
 
 Configure HTTPS at the serving layer. Gunicorn is not installed on Windows; use a WSGI server supported by your production host.
 
+### Deploying on PythonAnywhere
+
+PythonAnywhere offers a public `yourusername.pythonanywhere.com` address. Create/sign in to an account, then:
+
+1. Open a Bash console, clone this public repository, create a virtual environment using a Python version supported by your account, and install `requirements.txt`.
+2. In the Web tab, add a **Manual configuration** web app using the same Python version and select the virtual environment.
+3. In the PythonAnywhere WSGI configuration file (outside this repository), add the project directory to `sys.path`, set `SPENDWISE_ENV=production`, and set the following values **in that private WSGI file** before importing the app:
+
+   ```python
+   import os
+   os.environ["SPENDWISE_ENV"] = "production"
+   os.environ["SPENDWISE_SECRET_KEY"] = "generate-and-enter-a-private-random-secret"
+   os.environ["SPENDWISE_SETUP_TOKEN"] = "generate-and-enter-a-separate-private-setup-code"
+   os.environ["SPENDWISE_DATABASE_URL"] = "sqlite:////home/YOUR_USERNAME/expense-tracker/instance/spendwise.sqlite3"
+   ```
+
+   Keep that WSGI file private; never commit real values. The absolute SQLite path keeps the database on your persistent account storage.
+4. Import `application` from `wsgi` in the PythonAnywhere WSGI file, save it, and reload the web app.
+5. Visit your public HTTPS address and create the account using the private setup code. The deployed database starts empty; local passwords and records are not copied.
+
 Optional configuration:
 
 | Variable | Default | Description |

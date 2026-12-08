@@ -8,6 +8,12 @@ import pytest
 from app import Budget, Expense, User, create_app, db
 
 
+def test_wsgi_exposes_pythonanywhere_entrypoint():
+    from wsgi import app as flask_app, application
+
+    assert application is flask_app
+
+
 @pytest.fixture()
 def app(tmp_path):
     app = create_app(
