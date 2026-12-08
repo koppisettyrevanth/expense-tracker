@@ -10,9 +10,10 @@ A calm, private personal-finance tracker built with Flask and SQLite. Record eve
 - **At-a-glance dashboard:** current-month totals, transaction count, six-month trend, category breakdown, budget check-in, and recent activity.
 - **Searchable history:** search merchant/notes and filter by category and date range.
 - **CSV export:** download transaction history in a spreadsheet-friendly format. Formula-leading text is neutralized during export.
-- **Responsive interface:** keyboard-friendly forms, visible focus states, semantic labels, and layouts for small screens.
+- **Responsive website and installable app:** a public product homepage and a private finance workspace, with a Progressive Web App install option on supported browsers.
+- **Privacy-first app shell:** only static interface assets are cached for installation; account pages and financial records are always requested from the server and are not stored by the service worker.
 
-SpendWise is intentionally single-user. Its SQLite database is local to the application unless you configure a different database URL. It has no bank integrations, telemetry, or multi-user roles.
+SpendWise is intentionally single-user. Its SQLite database is local to the application unless you configure a different database URL. It has no bank integrations, telemetry, or multi-user roles. The installed app requires an internet connection to access your account.
 
 ## Run locally
 

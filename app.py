@@ -18,6 +18,7 @@ from flask import (
     redirect,
     render_template,
     request,
+    send_from_directory,
     session,
     url_for,
 )
@@ -224,11 +225,23 @@ def create_app(test_config=None):
 
     @app.get("/")
     def index():
-        if db.session.get(User, 1) is None:
-            return redirect(url_for("setup"))
-        if g.user is None:
-            return redirect(url_for("login"))
-        return redirect(url_for("dashboard"))
+        if g.user is not None:
+            return redirect(url_for("dashboard"))
+        return render_template(
+            "home.html",
+            setup_required=db.session.get(User, 1) is None,
+        )
+
+    @app.get("/service-worker.js")
+    def service_worker():
+        response = send_from_directory(
+            app.static_folder,
+            "service-worker.js",
+            mimetype="application/javascript",
+        )
+        response.headers["Service-Worker-Allowed"] = "/"
+        response.headers["Cache-Control"] = "no-cache"
+        return response
 
     @app.route("/setup", methods=["GET", "POST"])
     def setup():

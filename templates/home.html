@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Private expense tracking{% endblock %}
+{% block content %}
+<div class="home-page">
+  <header class="home-nav">
+    <a class="brand" href="{{ url_for('index') }}" aria-label="SpendWise home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 17.2 13.2 23 25 9" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="16" r="13.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+      <span>spend<span class="brand-light">wise</span></span>
+    </a>
+    <nav class="home-nav-actions" aria-label="Account">
+      <button class="button button-secondary install-button" type="button" data-install-app hidden>Install app</button>
+      <a class="home-login" href="{{ url_for('login') if not setup_required else url_for('setup') }}">{{ "Sign in" if not setup_required else "Get started" }}</a>
+    </nav>
+  </header>
+
+  <section class="home-hero" aria-labelledby="home-title">
+    <div class="home-hero-copy">
+      <p class="home-eyebrow"><span aria-hidden="true">✳</span> YOUR MONEY, YOUR SPACE</p>
+      <h1 id="home-title">A clearer view of your money starts here.</h1>
+      <p class="home-lede">SpendWise helps you track everyday expenses, set monthly budgets, and understand your habits—all in one calm, private workspace.</p>
+      <div class="home-actions">
+        <a class="button button-primary home-primary" href="{{ url_for('setup') if setup_required else url_for('login') }}">
+          {{ "Create your private account" if setup_required else "Sign in to your account" }} <span aria-hidden="true">→</span>
+        </a>
+        <a class="home-secondary" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="home-assurances" aria-label="Privacy features">
+        <span><span aria-hidden="true">✓</span> No bank connection</span>
+        <span><span aria-hidden="true">✓</span> No ads or trackers</span>
+        <span><span aria-hidden="true">✓</span> Private by design</span>
+      </div>
+    </div>
+    <div class="home-illustration" aria-hidden="true">
+      <div class="illustration-orbit orbit-one"></div>
+      <div class="illustration-orbit orbit-two"></div>
+      <div class="illustration-card">
+        <div class="illustration-card-top"><span class="illustration-dot"></span><span>YOUR PRIVATE WORKSPACE</span><span class="illustration-lock">◇</span></div>
+        <div class="illustration-title">Small steps. Clearer habits.</div>
+        <div class="illustration-bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="illustration-legend"><span><i></i> Track</span><span><i></i> Plan</span><span><i></i> Review</span></div>
+      </div>
+      <span class="illustration-leaf leaf-one"></span><span class="illustration-leaf leaf-two"></span>
+    </div>
+  </section>
+
+  <section class="home-features" id="how-it-works" aria-labelledby="features-title">
+    <div class="home-section-heading">
+      <p class="home-eyebrow">MADE FOR EVERYDAY LIFE</p>
+      <h2 id="features-title">Everything you need. Nothing you don’t.</h2>
+      <p>Simple tools to make your spending easier to understand.</p>
+    </div>
+    <div class="feature-grid">
+      <article class="feature-card">
+        <span class="feature-icon feature-icon-green" aria-hidden="true">↗</span>
+        <h3>Keep track as you go</h3>
+        <p>Record purchases with a date, category, merchant, and note. Find them later with quick search and filters.</p>
+      </article>
+      <article class="feature-card">
+        <span class="feature-icon feature-icon-gold" aria-hidden="true">▤</span>
+        <h3>Make a plan that fits</h3>
+        <p>Set an overall monthly limit or create category budgets. See progress and get a clear signal when you go over.</p>
+      </article>
+      <article class="feature-card">
+        <span class="feature-icon feature-icon-blue" aria-hidden="true">⌁</span>
+        <h3>See the bigger picture</h3>
+        <p>Review monthly totals, spending trends, and category breakdowns. Export your history whenever you need it.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="home-privacy" aria-labelledby="privacy-title">
+    <div class="privacy-seal" aria-hidden="true">◇</div>
+    <div>
+      <p class="home-eyebrow">YOUR FINANCES STAY YOURS</p>
+      <h2 id="privacy-title">Built for privacy, not surveillance.</h2>
+      <p>No bank logins. No ad targeting. Your account is private, and your financial records stay in your app’s database.</p>
+    </div>
+    <a class="button button-secondary privacy-link" href="{{ url_for('setup') if setup_required else url_for('login') }}">{{ "Start privately" if setup_required else "Sign in" }} <span aria-hidden="true">→</span></a>
+  </section>
+
+  <footer class="home-footer">
+    <a class="brand footer-brand" href="{{ url_for('index') }}" aria-label="SpendWise home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 17.2 13.2 23 25 9" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="16" r="13.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+      <span>spend<span class="brand-light">wise</span></span>
+    </a>
+    <span>Personal finance, with a little more peace of mind.</span>
+    <span class="install-hint">Install on your device from your browser menu. Internet access is required.</span>
+  </footer>
+</div>
+{% endblock %}

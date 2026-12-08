@@ -1,5 +1,6 @@
 import csv
 import io
+import json
 from datetime import date
 from decimal import Decimal
 
@@ -12,6 +13,29 @@ def test_wsgi_exposes_pythonanywhere_entrypoint():
     from wsgi import app as flask_app, application
 
     assert application is flask_app
+
+
+def test_public_homepage_and_installable_app_shell(client):
+    homepage = client.get("/")
+    assert homepage.status_code == 200
+    assert b"Create your private account" in homepage.data
+    assert b"aria-label=\"Privacy features\"" in homepage.data
+
+    manifest_response = client.get("/static/manifest.webmanifest")
+    manifest = json.loads(manifest_response.get_data(as_text=True))
+    assert manifest["start_url"] == "/"
+    assert manifest["display"] == "standalone"
+    assert client.get("/static/icon.svg").status_code == 200
+
+    service_worker = client.get("/service-worker.js")
+    assert service_worker.status_code == 200
+    assert service_worker.headers["Service-Worker-Allowed"] == "/"
+    assert "url.pathname.startsWith(\"/static/\")" in service_worker.get_data(as_text=True)
+
+    setup_account(client)
+    client.post("/logout")
+    returning_user_home = client.get("/")
+    assert b"Sign in to your account" in returning_user_home.data
 
 
 @pytest.fixture()

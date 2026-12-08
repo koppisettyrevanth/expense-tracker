@@ -3,9 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A calm, private way to track spending and keep monthly budgets in view.">
   <meta name="theme-color" content="#f5f7f4">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+  <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}" type="image/svg+xml">
   <title>{% block title %}SpendWise{% endblock %} · SpendWise</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -31,7 +35,7 @@
       </div>
     </aside>
     {% endif %}
-    <main id="main-content" class="{{ 'main-content' if g.user else 'auth-main' }}">
+    <main id="main-content" class="{{ 'main-content' if g.user else ('public-main' if request.endpoint == 'index' else 'auth-main') }}">
       {% if g.user %}
       <header class="topbar">
         <div class="breadcrumb">Personal finance <span>/</span> {% block breadcrumb %}Overview{% endblock %}</div>
