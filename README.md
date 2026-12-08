@@ -42,12 +42,12 @@ The development secret is generated automatically when `SPENDWISE_SECRET_KEY` is
 
 ## Production
 
-Use a persistent, private database and set a long, unique `SPENDWISE_SECRET_KEY` through your deployment environment. Set `SPENDWISE_ENV=production`; application startup fails if the secret is missing, and secure session cookies are enabled. Do not put secrets in source control.
+Use a persistent, private database and set a long, unique `SPENDWISE_SECRET_KEY` and `SPENDWISE_SETUP_TOKEN` through your deployment environment. Set `SPENDWISE_ENV=production`; application startup fails if either secret is missing, and secure session cookies are enabled. The setup code is required to create the first account, preventing a stranger from claiming a fresh public deployment. Do not put secrets in source control.
 
 Install dependencies and serve the WSGI entry point with a production server, for example:
 
 ```sh
-SPENDWISE_ENV=production SPENDWISE_SECRET_KEY='your-secret-from-a-secret-manager' gunicorn wsgi:app
+SPENDWISE_ENV=production SPENDWISE_SECRET_KEY='your-secret-from-a-secret-manager' SPENDWISE_SETUP_TOKEN='your-private-first-run-code' gunicorn wsgi:app
 ```
 
 Configure HTTPS at the serving layer. Gunicorn is not installed on Windows; use a WSGI server supported by your production host.
@@ -58,6 +58,7 @@ Optional configuration:
 |---|---|---|
 | `SPENDWISE_ENV` | `development` | Use `production` to enable secure cookies and require a secret. |
 | `SPENDWISE_SECRET_KEY` | Random per process | Flask session and CSRF signing key. Keep it stable and secret. |
+| `SPENDWISE_SETUP_TOKEN` | Unset | Required in production; protects first-run account setup. |
 | `SPENDWISE_DATABASE_URL` | `sqlite:///spendwise.sqlite3` | SQLAlchemy database URL. SQLite data is stored under `instance/`. |
 
 ## Run tests
@@ -72,6 +73,7 @@ Tests use isolated temporary SQLite databases and never access personal finance 
 
 - Passwords are stored as Werkzeug-generated password hashes, never as plaintext.
 - Flask-WTF protects state-changing forms with CSRF tokens.
+- Production first-run setup requires a private owner code configured as `SPENDWISE_SETUP_TOKEN`.
 - Session cookies are HTTP-only and `SameSite=Lax`; production cookies are also `Secure`.
 - Input is validated server-side, including positive monetary amounts, bounded text, dates, and predefined categories.
 - First-run setup creates exactly one account; it is disabled after setup. There are no roles or public signup.

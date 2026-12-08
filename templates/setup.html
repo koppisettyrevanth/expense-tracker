@@ -8,6 +8,9 @@
   <p class="auth-copy">Create a password to set up your private SpendWise workspace. Your financial data stays in your local database.</p>
   <form method="post" class="form-stack">
     {{ form.hidden_tag() }}
+    {% if config.SPENDWISE_ENVIRONMENT == 'production' %}
+    <div class="field">{{ form.setup_token.label }}{{ form.setup_token(autocomplete="off", placeholder="Enter your private setup code") }}{% for error in form.setup_token.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+    {% endif %}
     <div class="field">{{ form.password.label }}{{ form.password(autocomplete="new-password", placeholder="At least 10 characters") }}{% for error in form.password.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
     <div class="field">{{ form.confirm_password.label }}{{ form.confirm_password(autocomplete="new-password", placeholder="Enter your password again") }}{% for error in form.confirm_password.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
     {{ form.submit(class="button button-primary button-wide") }}

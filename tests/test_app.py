@@ -80,6 +80,23 @@ def test_csrf_rejects_state_changes_without_a_token(client, app):
     assert response.status_code == 400
 
 
+def test_production_setup_requires_owner_token(client, app):
+    app.config["SPENDWISE_ENVIRONMENT"] = "production"
+    app.config["SPENDWISE_SETUP_TOKEN"] = "private-owner-setup-code"
+    setup_data = {
+        "password": "secure-test-password",
+        "confirm_password": "secure-test-password",
+    }
+
+    rejected = client.post("/setup", data=setup_data)
+    assert b"owner setup code is invalid" in rejected.data
+
+    setup_data["setup_token"] = "private-owner-setup-code"
+    accepted = client.post("/setup", data=setup_data, follow_redirects=True)
+    assert accepted.status_code == 200
+    assert b"Your money, at a glance." in accepted.data
+
+
 def test_login_logout_and_private_routes(client):
     setup_account(client)
     client.post("/logout", follow_redirects=True)
@@ -182,4 +199,13 @@ def test_production_requires_configured_secret(monkeypatch):
     monkeypatch.delenv("SPENDWISE_SECRET_KEY", raising=False)
 
     with pytest.raises(RuntimeError, match="SPENDWISE_SECRET_KEY"):
+        create_app({"TESTING": True})
+
+
+def test_production_requires_configured_setup_token(monkeypatch):
+    monkeypatch.setenv("SPENDWISE_ENV", "production")
+    monkeypatch.setenv("SPENDWISE_SECRET_KEY", "production-secret-for-test")
+    monkeypatch.delenv("SPENDWISE_SETUP_TOKEN", raising=False)
+
+    with pytest.raises(RuntimeError, match="SPENDWISE_SETUP_TOKEN"):
         create_app({"TESTING": True})

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv
+import hmac
 import io
 import os
 import secrets
@@ -144,6 +145,10 @@ class BudgetForm(FlaskForm):
 
 
 class SetupForm(FlaskForm):
+    setup_token = StringField(
+        "Owner setup code",
+        validators=[Optional(), Length(max=128)],
+    )
     password = PasswordField(
         "Create a password",
         validators=[DataRequired(), Length(min=10, max=128)],
@@ -169,11 +174,17 @@ def create_app(test_config=None):
     app = Flask(__name__, instance_relative_config=True, root_path=project_root)
     environment = os.environ.get("SPENDWISE_ENV", "development").lower()
     secret_key = os.environ.get("SPENDWISE_SECRET_KEY")
-    if environment == "production" and not secret_key:
-        raise RuntimeError("SPENDWISE_SECRET_KEY must be set in production.")
+    setup_token = os.environ.get("SPENDWISE_SETUP_TOKEN")
+    if environment == "production":
+        if not secret_key:
+            raise RuntimeError("SPENDWISE_SECRET_KEY must be set in production.")
+        if not setup_token:
+            raise RuntimeError("SPENDWISE_SETUP_TOKEN must be set in production.")
 
     app.config.from_mapping(
         SECRET_KEY=secret_key or secrets.token_hex(32),
+        SPENDWISE_ENVIRONMENT=environment,
+        SPENDWISE_SETUP_TOKEN=setup_token,
         SQLALCHEMY_DATABASE_URI=os.environ.get(
             "SPENDWISE_DATABASE_URL", "sqlite:///spendwise.sqlite3"
         ),
@@ -225,6 +236,11 @@ def create_app(test_config=None):
             return redirect(url_for("login") if g.user is None else url_for("dashboard"))
         form = SetupForm()
         if form.validate_on_submit():
+            if app.config["SPENDWISE_ENVIRONMENT"] == "production" and not hmac.compare_digest(
+                form.setup_token.data or "", app.config["SPENDWISE_SETUP_TOKEN"]
+            ):
+                flash("The owner setup code is invalid.", "error")
+                return render_template("setup.html", form=form)
             db.session.add(
                 User(id=1, password_hash=generate_password_hash(form.password.data))
             )
